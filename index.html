@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>MINES</title>
+
+  <!-- Шрифт -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,800&display=swap" rel="stylesheet">
+
+  <!-- Стили -->
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<div id="app">
+  <div id="game-wrap">
+
+    <!-- Фоновое свечение -->
+    <div class="bg-glow"></div>
+
+    <!-- ── Хедер ────────────────────────────────────────────── -->
+    <header id="header">
+      <div class="logo">MINES</div>
+
+      <div class="bal-block">
+        <span class="bal-icon">🪙</span>
+        <div class="bal-nums">
+          <span class="main" id="bal-main">636 363</span><span class="dec" id="bal-dec">.00</span>
+        </div>
+        <span class="bal-unit">SUM</span>
+      </div>
+
+      <div class="hdr-right">
+        <div class="snd-toggle on" id="snd" role="switch" aria-label="Звук">
+          <div class="snd-knob" id="snd-knob">🔊</div>
+        </div>
+        <div class="gear-btn" id="btn-gear" aria-label="Настройки">⚙️</div>
+      </div>
+    </header>
+
+    <!-- ── Полоса множителей ─────────────────────────────────── -->
+    <div id="mult-strip" aria-label="Множители выплат"></div>
+
+    <!-- ── Стат-бар ──────────────────────────────────────────── -->
+    <div id="stats-bar">
+      <div class="spill">
+        <span class="spill-icon">⭐</span>
+        <span class="spill-val" id="st-safe">20</span>
+      </div>
+      <div class="spill">
+        <span class="spill-icon">💣</span>
+        <span class="spill-val" id="st-mines">5</span>
+      </div>
+    </div>
+
+    <!-- Спейсер: заполняет свободное место и прижимает #stage к низу -->
+    <div id="spacer"></div>
+
+    <!--
+      #stage — контейнер с position:relative.
+      Внутри него:
+        · #field-wrap    — поле, всегда на месте, никуда не движется
+        · #ctrl-area     — зарезервированное место для кнопок экранов 2/3
+        · #bet-panel     — position:absolute, bottom:0, перекрывает низ поля
+    -->
+    <div id="stage">
+
+      <!-- Игровое поле -->
+      <div id="field-wrap" class="faded">
+        <div class="grid" id="grid"></div>
+      </div>
+
+      <!-- Toast поверх поля -->
+      <div id="toast" role="alert"></div>
+
+      <!-- Место для кнопок экранов 2/3 (всегда резервирует высоту) -->
+      <div id="ctrl-area">
+        <!-- Экран 2 (игра) -->
+        <div id="game-ctrl">
+          <button class="withdraw-btn" id="btn-withdraw">
+            <span class="wlabel">Withdrawal</span>
+            <div class="wamt">
+              <span class="wm" id="wm">0</span><span class="wd" id="wd">.00</span>
+              <span class="wu">SUM</span>
+            </div>
+          </button>
+          <button class="refresh-btn" id="btn-refresh" aria-label="Вернуться к ставке">🔄</button>
+        </div>
+
+        <!-- Экран 3 (проигрыш / конец) -->
+        <div id="over-ctrl">
+          <button class="panel-back-btn" id="btn-back">
+            <span class="pbb-ico">↩️</span>
+            <span class="pbb-lbl">Панель ставки</span>
+          </button>
+          <button class="rebet-btn" id="btn-rebet">
+            <span class="rb-ico">🔄</span>
+            <span class="rb-lbl">Rebet</span>
+            <div class="wamt" style="margin-left:2px;">
+              <span class="wm" id="rb-m">5</span><span class="wd" id="rb-d">.00</span>
+              <span class="wu">SUM</span>
+            </div>
+          </button>
+        </div>
+      </div><!-- /ctrl-area -->
+
+      <!-- Панель ставки: абсолютно поверх низа поля -->
+      <section id="bet-panel">
+
+        <!-- Число мин + метка риска -->
+        <div class="bp-row1">
+          <div class="bp-left">
+            <span class="bp-bomb-icon">💣</span>
+            <span class="bp-label">Мин:</span>
+            <span class="bp-mval" id="bp-mval">5</span>
+          </div>
+          <div class="bp-right">
+            <span class="bp-risk-lbl">Риск</span>
+            <span class="bp-risk-val" id="bp-risk">Средний</span>
+          </div>
+        </div>
+
+        <!-- Слайдер количества мин -->
+        <input
+          type="range"
+          class="mines-range"
+          id="mrange"
+          min="1" max="24" value="5"
+          aria-label="Количество мин"
+        >
+
+        <!-- Ввод суммы ставки -->
+        <div class="bp-amount-row">
+          <button class="bp-pm" id="btn-minus" aria-label="Уменьшить ставку">−</button>
+          <div class="bp-amt-center">
+            <span class="bp-amt-num">
+              <span id="bp-int">5</span><span class="dim">.<span id="bp-dec">00</span></span>
+            </span>
+            <span class="bp-amt-unit">SUM</span>
+          </div>
+          <button class="bp-pm" id="btn-plus" aria-label="Увеличить ставку">+</button>
+        </div>
+
+        <!-- Быстрые пресеты -->
+        <div class="bp-presets">
+          <button class="bp-pre"       data-preset="0.25">0.25</button>
+          <button class="bp-pre last3" data-preset="5">5</button>
+          <button class="bp-pre last3" data-preset="25">25</button>
+          <div class="bp-sep"></div>
+          <button class="bp-max"       data-preset="max">MAX</button>
+        </div>
+
+        <!-- BET + авто-кнопка -->
+        <div class="bp-bet-row">
+          <button class="bet-btn" id="btn-bet">BET</button>
+          <button class="bet-auto" id="btn-auto" title="Авто">🔄</button>
+        </div>
+
+      </section><!-- /bet-panel -->
+
+    </div><!-- /stage -->
+
+    <!-- ── Модал выбора размера поля (вне #stage) ────────────── -->
+    <div id="size-modal" class="size-modal hidden" role="dialog" aria-label="Размер поля">
+      <div class="size-backdrop" id="size-backdrop"></div>
+      <div class="size-box">
+        <div class="size-box-title">Размер поля</div>
+        <div class="size-options">
+          <button class="size-opt active" data-size="5">
+            <span class="size-opt-grid">5 × 5</span>
+            <span class="size-opt-sub">25 ячеек</span>
+          </button>
+          <button class="size-opt" data-size="10">
+            <span class="size-opt-grid">10 × 10</span>
+            <span class="size-opt-sub">100 ячеек</span>
+          </button>
+          <button class="size-opt" data-size="20">
+            <span class="size-opt-grid">20 × 20</span>
+            <span class="size-opt-sub">400 ячеек</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /game-wrap -->
+
+  <!-- ── Нижняя навигация ──────────────────────────────────────── -->
+  <nav id="bnav">
+    <div class="ni"><span class="nico">☰</span><span class="nlbl">Меню</span></div>
+    <div class="ni"><span class="nico">🏠</span><span class="nlbl">Главная</span></div>
+    <div class="ni active"><span class="nico" style="color:#3b82f6">⚙</span><span class="nlbl">Казино</span></div>
+    <div class="ni"><span class="nico">💰</span><span class="nlbl">Free money</span></div>
+    <div class="ni"><span class="nico">⚽</span><span class="nlbl">Спорт</span></div>
+  </nav>
+
+</div><!-- /app -->
+
+<!--
+  JS-модули подключаются в строгом порядке зависимостей:
+  1. config   — состояние и константы
+  2. math     — чистые функции (множители, форматирование)
+  3. sound    — Web Audio API
+  4. render   — обновление DOM
+  5. game     — игровая логика
+  6. main     — инициализация и привязка событий
+-->
+<script src="js/config.js"></script>
+<script src="js/math.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/render.js"></script>
+<script src="js/game.js"></script>
+<script src="js/main.js"></script>
+
+</body>
+</html>

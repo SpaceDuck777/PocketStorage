@@ -1,0 +1,825 @@
+/* ═══════════════════════════════════════════════════════════════
+   styles.css — все стили игры MINES
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ── Сброс и базовые настройки ────────────────────────────────── */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  background: #101112;
+}
+
+/* ── Оболочка приложения ──────────────────────────────────────── */
+#app {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-family: 'Inter', sans-serif;
+  color: #ebf0ff;
+}
+
+#game-wrap {
+  width: 100%;
+  max-width: 402px;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+  background: #101112;
+}
+
+/* Фоновое свечение */
+.bg-glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(ellipse 80% 45% at 50% 55%,
+      rgba(27, 73, 120, .55) 0%,
+      rgba(15, 42,  69, .20) 55%,
+      transparent 100%),
+    linear-gradient(180deg,
+      rgba(27, 73, 120, 0)   55%,
+      rgba(27, 73, 120, .38) 100%);
+}
+
+/* ── Хедер ────────────────────────────────────────────────────── */
+#header {
+  position: relative;
+  z-index: 10;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: max(10px, env(safe-area-inset-top)) 12px 10px;
+}
+
+.logo {
+  font-size: 18px;
+  font-weight: 800;
+  font-style: italic;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: #ebf0ff;
+}
+
+.bal-block {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.bal-icon { font-size: 12px; opacity: .8; }
+
+.bal-nums {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: -.09px;
+  display: flex;
+  align-items: baseline;
+}
+
+.bal-nums .main { color: #ebf0ff; }
+.bal-nums .dec  { color: rgba(235, 240, 255, .5); }
+
+.bal-unit {
+  font-size: 11px;
+  font-weight: 500;
+  color: rgba(235, 240, 255, .6);
+  margin-left: 3px;
+}
+
+.hdr-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Тоггл звука */
+.snd-toggle {
+  width: 44px;
+  height: 24px;
+  border-radius: 8px;
+  padding: 2px;
+  background: rgba(221, 227, 242, .15);
+  border: .857px solid rgba(221, 227, 242, .55);
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  transition: background .2s;
+}
+
+.snd-knob {
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  background: #f9fafc;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  line-height: 1;
+  transition: transform .2s;
+  flex-shrink: 0;
+}
+
+.snd-toggle.on            { background: rgba(60, 140, 255, .35); }
+.snd-toggle.on .snd-knob  { transform: translateX(20px); }
+
+.gear-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(221, 227, 242, .10);
+  border: 1px solid rgba(221, 227, 242, .08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 15px;
+}
+
+/* ── Полоса множителей ────────────────────────────────────────── */
+#mult-strip {
+  position: relative;
+  z-index: 10;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 16px 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+#mult-strip::-webkit-scrollbar { display: none; }
+
+.mtag {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 6px 7px;
+  border-radius: 8px;
+  min-width: 48px;
+  background: linear-gradient(180deg, rgba(221, 227, 242, .10) 0%, rgba(221, 227, 242, 0) 100%);
+  transition: background .25s;
+}
+
+.mtag.active {
+  background: linear-gradient(180deg, rgba(80, 160, 255, .28) 0%, rgba(80, 160, 255, 0) 100%);
+}
+
+.mtag-top {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mtag-star {
+  position: absolute;
+  top: -3px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 11px;
+  line-height: 1;
+}
+
+.mtag-n { font-size: 12px; font-weight: 600; color: #fff; letter-spacing: .01px; line-height: 16px; }
+.mtag-x { font-size: 11px; font-weight: 400; color: #9ba1b0; line-height: 16px; white-space: nowrap; }
+
+/* ── Стат-бар (⭐ / 💣) ─────────────────────────────────────────── */
+#stats-bar {
+  position: relative;
+  z-index: 10;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 6px 16px 4px;
+}
+
+.spill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(221, 227, 242, .16);
+  border: 1px solid rgba(221, 227, 242, .08);
+}
+
+.spill-icon { font-size: 13px; line-height: 1; }
+.spill-val  { font-size: 14px; font-weight: 400; color: #ebf0ff; letter-spacing: -.09px; }
+
+/* ── Спейсер — прижимает #stage к низу ───────────────────────── */
+#spacer { flex: 1; min-height: 0; }
+
+/* ── Stage: якорит поле и панели, сам прибит к низу ──────────── */
+#stage {
+  position: relative;  /* контекст для position:absolute детей */
+  flex-shrink: 0;
+}
+
+/* ── Панель ставки (экран 1) ──────────────────────────────────── */
+#bet-panel {
+  /* Абсолютно поверх низа #stage: перекрывает нижние ряды поля */
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  padding: 14px 12px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background:
+    linear-gradient(180deg, rgba(221, 227, 242, .14) 0%, rgba(221, 227, 242, .28) 100%),
+    rgba(17, 29, 41, .92);
+  border-radius: 16px 16px 0 0;
+}
+
+#bet-panel.hidden { display: none; }
+
+/* ── Область кнопок экранов 2/3 (всегда резервирует высоту) ──── */
+#ctrl-area {
+  position: relative;
+  height: 70px; /* совпадает с высотой game-ctrl / over-ctrl */
+}
+
+#game-ctrl,
+#over-ctrl {
+  position: absolute;
+  inset: 0;
+}
+
+/* Строка: число мин + риск */
+.bp-row1 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.bp-left  { display: flex; align-items: center; gap: 6px; }
+.bp-bomb-icon { font-size: 14px; }
+.bp-label { font-size: 14px; font-weight: 500; color: rgba(235, 240, 255, .7); letter-spacing: -.09px; }
+.bp-mval  { font-size: 14px; font-weight: 700; color: #ebf0ff; min-width: 22px; }
+
+.bp-right    { display: flex; align-items: center; gap: 6px; }
+.bp-risk-lbl { font-size: 14px; font-weight: 500; color: #828896; letter-spacing: -.09px; }
+.bp-risk-val { font-size: 14px; font-weight: 700; color: #fff; }
+
+/* Слайдер мин */
+.mines-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 8px;
+  border-radius: 12px;
+  outline: none;
+  cursor: pointer;
+  /* --pl задаётся через JS */
+  background: linear-gradient(90deg,
+    #4caf50 0%, #8bc34a var(--pl, 27%),
+    rgba(255, 80, 80, .75) var(--pl, 27%), #f44336 100%);
+}
+
+.mines-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 28px;
+  height: 16px;
+  border-radius: 4px;
+  background: linear-gradient(133deg, #ebeff6 1.5%, #bcc3d5 67%);
+  cursor: grab;
+  border: none;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, .35);
+}
+
+.mines-range::-moz-range-thumb {
+  width: 28px;
+  height: 16px;
+  border-radius: 4px;
+  border: none;
+  background: linear-gradient(133deg, #ebeff6 1.5%, #bcc3d5 67%);
+  cursor: grab;
+}
+
+/* Строка суммы ставки */
+.bp-amount-row {
+  display: flex;
+  align-items: center;
+  background: rgba(221, 227, 242, .14);
+  border-radius: 12px;
+  height: 48px;
+  overflow: hidden;
+}
+
+.bp-pm {
+  width: 48px;
+  height: 100%;
+  border: none;
+  cursor: pointer;
+  background: rgba(221, 227, 242, .10);
+  color: #ebf0ff;
+  font-size: 22px;
+  font-weight: 300;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background .15s;
+  flex-shrink: 0;
+}
+
+.bp-pm:active { background: rgba(221, 227, 242, .25); }
+
+.bp-amt-center {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.bp-amt-num {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -.33px;
+  color: #f9fafc;
+  display: flex;
+  align-items: baseline;
+}
+
+.bp-amt-num .dim  { color: rgba(249, 250, 252, .3); }
+.bp-amt-unit { font-size: 14px; color: #a5aab9; opacity: .4; letter-spacing: -.09px; font-weight: 400; }
+
+/* Быстрые пресеты */
+.bp-presets {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.bp-pre {
+  flex: 1;
+  height: 28px;
+  border: none;
+  cursor: pointer;
+  background: rgba(221, 227, 242, .15);
+  color: #a5aab9;
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  transition: background .15s, color .15s;
+}
+
+.bp-pre:first-child { border-radius: 8px 2px 2px 8px; }
+.bp-pre.last3       { border-radius: 2px; }
+.bp-pre:active,
+.bp-pre:hover       { background: rgba(221, 227, 242, .28); color: #ebf0ff; }
+
+.bp-sep { width: 2px; height: 16px; background: rgba(221, 227, 242, .08); flex-shrink: 0; }
+
+.bp-max {
+  width: 88px;
+  height: 28px;
+  flex-shrink: 0;
+  border: none;
+  cursor: pointer;
+  background: rgba(221, 227, 242, .15);
+  color: #a5aab9;
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: 8px;
+  transition: background .15s, color .15s;
+}
+
+.bp-max:active,
+.bp-max:hover { background: rgba(221, 227, 242, .28); color: #ebf0ff; }
+
+/* Кнопка BET */
+.bp-bet-row {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+}
+
+.bet-btn {
+  flex: 1;
+  height: 56px;
+  cursor: pointer;
+  border-radius: 8px 12px 12px 8px;
+  border: 1px solid rgba(255, 255, 255, .65);
+  background: linear-gradient(131deg, #a9cfe2 31%, #375c6c 165%);
+  font-size: 24px;
+  font-weight: 800;
+  font-style: italic;
+  color: #244a5d;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  box-shadow: 0 4px 2px rgba(0, 0, 0, .25);
+  transition: transform .1s, box-shadow .1s;
+}
+
+.bet-btn:active { transform: scale(.97); box-shadow: none; }
+
+.bet-auto {
+  width: 44px;
+  flex-shrink: 0;
+  height: 56px;
+  border-radius: 12px;
+  border: none;
+  background: rgba(255, 255, 255, .10);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  color: rgba(235, 240, 255, .7);
+  transition: background .15s;
+}
+
+.bet-auto:active { background: rgba(255, 255, 255, .2); }
+
+/* ── Игровое поле ─────────────────────────────────────────────── */
+#field-wrap {
+  position: relative;
+  z-index: 10;
+  flex-shrink: 0;
+  padding: 6px 12px 4px;
+  transition: opacity .35s ease;
+}
+
+#field-wrap.faded { opacity: .38; pointer-events: none; }
+
+.grid { display: flex; flex-direction: column; gap: 2px; }
+.grow { display: flex; gap: 2px; }
+
+.cell {
+  flex: 1;
+  /* Высота и шрифт ячейки зависят от размера поля */
+  height:    var(--cell-h,   clamp(42px, 13.5vw, 58px));
+  font-size: var(--cell-fs,  21px);
+  border-radius: 4px;
+  background: rgba(221, 227, 242, .15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  line-height: 1;
+  transition: background .18s, transform .12s, border-color .18s;
+  position: relative;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+/* hover только на устройствах с мышью */
+@media (hover: hover) {
+  .cell:not(.gem):not(.mine-hit):not(.mine-show):hover {
+    background: rgba(221, 227, 242, .24);
+  }
+}
+
+.cell:active:not(.gem):not(.mine-hit):not(.mine-show) { transform: scale(.9); }
+
+.cell .cico { pointer-events: none; }
+
+.cell.closed .cico { color: rgba(221, 227, 242, .3); font-size: 18px; }
+
+/* Безопасная ячейка — алмаз */
+.cell.gem {
+  background: linear-gradient(135deg, rgba(50, 210, 110, .32), rgba(30, 150, 70, .16));
+  border: 1px solid rgba(50, 200, 100, .38);
+}
+
+.cell.gem .cico { filter: drop-shadow(0 0 4px rgba(50, 220, 100, .6)); }
+
+/* Мина (раскрыта в конце раунда, не взорвалась) */
+.cell.mine-show {
+  background: linear-gradient(135deg, rgba(200, 50, 50, .28), rgba(160, 20, 20, .14));
+  border: 1px solid rgba(200, 60, 60, .32);
+}
+
+/* Взорвавшаяся мина */
+.cell.mine-hit {
+  background: linear-gradient(135deg, rgba(255, 70, 70, .55), rgba(200, 20, 20, .38));
+  border: 1px solid rgba(255, 90, 90, .65);
+  animation: boom .3s ease;
+}
+
+@keyframes boom {
+  0%   { transform: scale(1); }
+  20%  { transform: scale(1.18) rotate(3deg); }
+  50%  { transform: scale(1.12) rotate(-2deg); }
+  80%  { transform: scale(1.04); }
+  100% { transform: scale(1); }
+}
+
+/* ── Кнопки на экране 2 (игра) ────────────────────────────────── */
+#game-ctrl {
+  padding: 8px 12px max(10px, env(safe-area-inset-bottom));
+  display: none;
+  flex-direction: row;
+  gap: 10px;
+  align-items: center;
+  background: linear-gradient(180deg, rgba(221, 227, 242, 0) 0%, rgba(221, 227, 242, .09) 100%);
+}
+
+#game-ctrl.on { display: flex; }
+
+.withdraw-btn {
+  flex: 1;
+  height: 46px;
+  border: none;
+  cursor: pointer;
+  border-radius: 32px;
+  background: rgba(255, 255, 255, .10);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: background .15s;
+}
+
+.withdraw-btn:active { background: rgba(255, 255, 255, .2); }
+
+.wlabel { font-size: 14px; font-weight: 500; color: rgba(235, 240, 255, .7); letter-spacing: -.09px; }
+
+.wamt { display: flex; align-items: baseline; }
+.wamt .wm  { font-size: 14px; font-weight: 600; color: #ebf0ff; }
+.wamt .wd  { font-size: 14px; font-weight: 600; color: rgba(235, 240, 255, .65); }
+.wamt .wu  { font-size: 12px; font-weight: 600; color: rgba(235, 240, 255, .55); margin-left: 3px; }
+
+.refresh-btn {
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  border-radius: 32px;
+  border: none;
+  cursor: pointer;
+  background: rgba(255, 255, 255, .10);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  color: #ebf0ff;
+  transition: background .15s, transform .2s;
+}
+
+.refresh-btn:active { background: rgba(255, 255, 255, .22); transform: rotate(180deg); }
+
+/* ── Кнопки на экране 3 (проигрыш) ───────────────────────────── */
+#over-ctrl {
+  padding: 8px 12px max(10px, env(safe-area-inset-bottom));
+  display: none;
+  flex-direction: row;
+  gap: 10px;
+  align-items: center;
+  background: linear-gradient(180deg, rgba(221, 227, 242, 0) 0%, rgba(221, 227, 242, .09) 100%);
+}
+
+#over-ctrl.on { display: flex; }
+
+.panel-back-btn {
+  height: 46px;
+  padding: 0 18px;
+  border: none;
+  cursor: pointer;
+  border-radius: 32px;
+  background: rgba(255, 255, 255, .10);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex-shrink: 0;
+  transition: background .15s;
+}
+
+.panel-back-btn:active { background: rgba(255, 255, 255, .2); }
+
+.pbb-ico { font-size: 15px; }
+.pbb-lbl { font-size: 14px; font-weight: 500; color: rgba(235, 240, 255, .7); white-space: nowrap; }
+
+.rebet-btn {
+  flex: 1;
+  height: 46px;
+  border: none;
+  cursor: pointer;
+  border-radius: 32px;
+  background: rgba(255, 255, 255, .10);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: background .15s;
+}
+
+.rebet-btn:active { background: rgba(255, 255, 255, .22); }
+
+.rb-ico { font-size: 15px; }
+.rb-lbl { font-size: 14px; font-weight: 500; color: rgba(235, 240, 255, .7); }
+
+/* ── Toast-уведомление ────────────────────────────────────────── */
+#toast {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 50;
+  pointer-events: none;
+  display: none;
+  padding: 14px 28px;
+  border-radius: 14px;
+  font-size: 18px;
+  font-weight: 700;
+  text-align: center;
+  animation: popIn .3s ease;
+}
+
+#toast.show { display: block; }
+
+@keyframes popIn {
+  from { transform: translate(-50%, -50%) scale(.65); opacity: 0; }
+  to   { transform: translate(-50%, -50%) scale(1);   opacity: 1; }
+}
+
+/* ── Нижняя навигация ─────────────────────────────────────────── */
+#bnav {
+  width: 100%;
+  max-width: 402px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  padding: 8px 0 max(10px, env(safe-area-inset-bottom));
+  background: #111315;
+  border-top: 1px solid rgba(255, 255, 255, .06);
+  z-index: 30;
+}
+
+.ni {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  cursor: pointer;
+  opacity: .45;
+  transition: opacity .2s;
+  min-width: 56px;
+}
+
+.ni.active  { opacity: 1; }
+.ni .nico   { font-size: 20px; line-height: 1; }
+.ni .nlbl   { font-size: 10px; font-weight: 500; color: #aaa; }
+.ni.active .nlbl { color: #3b82f6; }
+
+/* ── Размер ячеек по размеру поля ─────────────────────────────── */
+/*
+  data-size выставляется на #grid через JS (renderGrid).
+  CSS-переменные --cell-h и --cell-fs подхватываются .cell выше.
+*/
+#grid[data-size="5"] {
+  --cell-h:  clamp(42px, 13.5vw, 58px);
+  --cell-fs: 21px;
+}
+
+#grid[data-size="10"] {
+  --cell-h:  clamp(24px, 7vw, 32px);
+  --cell-fs: 14px;
+  gap: 1px;
+}
+#grid[data-size="10"] .grow { gap: 1px; }
+
+#grid[data-size="20"] {
+  --cell-h:  clamp(11px, 3.6vw, 16px);
+  --cell-fs: 8px;
+  gap: 1px;
+}
+#grid[data-size="20"] .grow   { gap: 1px; }
+#grid[data-size="20"] .cell   { border-radius: 2px; }
+
+/* ── Модал выбора размера поля ────────────────────────────────── */
+.size-modal {
+  position: absolute;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.size-modal.hidden { display: none; }
+
+.size-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, .55);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  cursor: pointer;
+}
+
+.size-box {
+  position: relative;
+  z-index: 1;
+  width: calc(100% - 48px);
+  max-width: 320px;
+  background: #1a2330;
+  border: 1px solid rgba(221, 227, 242, .12);
+  border-radius: 20px;
+  padding: 24px 20px 20px;
+  animation: slideUp .22s ease;
+}
+
+@keyframes slideUp {
+  from { transform: translateY(20px); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+
+.size-box-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #ebf0ff;
+  text-align: center;
+  margin-bottom: 16px;
+  letter-spacing: .2px;
+}
+
+.size-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.size-opt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  border-radius: 12px;
+  border: 1px solid rgba(221, 227, 242, .10);
+  background: rgba(221, 227, 242, .07);
+  cursor: pointer;
+  transition: background .15s, border-color .15s;
+}
+
+.size-opt:hover  { background: rgba(221, 227, 242, .14); }
+.size-opt:active { background: rgba(221, 227, 242, .20); }
+
+.size-opt.active {
+  background:    rgba(59, 130, 246, .18);
+  border-color:  rgba(59, 130, 246, .55);
+}
+
+.size-opt-grid {
+  font-size: 18px;
+  font-weight: 700;
+  color: #ebf0ff;
+  letter-spacing: .5px;
+}
+
+.size-opt.active .size-opt-grid { color: #93c5fd; }
+
+.size-opt-sub {
+  font-size: 12px;
+  font-weight: 400;
+  color: #9ba1b0;
+}
+
+/* ── Адаптивность ─────────────────────────────────────────────── */
+@media (max-height: 720px) {
+  #bet-panel   { gap: 8px; padding: 10px 12px; }
+  .bet-btn,
+  .bet-auto    { height: 50px; }
+  #stats-bar   { padding: 4px 16px 2px; }
+}
+
+@media (max-height: 640px) {
+  #bet-panel   { gap: 6px; padding: 8px 12px; }
+  #mult-strip  { display: none; }
+  #stats-bar   { padding: 2px 16px; }
+  .bet-btn     { height: 46px; font-size: 20px; }
+  .bet-auto    { height: 46px; }
+}
